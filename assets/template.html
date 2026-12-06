@@ -67,6 +67,8 @@ input[type=range]{width:100%;accent-color:var(--ac);height:8cqw}
 a{color:inherit}
 .still *,.still #stage{animation:none!important;transition:none!important}
 .still #slide>*{opacity:1;transform:none}
+.bare #bars,.bare #top{display:none}
+.bare #slide{padding-top:9cqw}
 </style>
 </head>
 <body>
@@ -105,6 +107,7 @@ const state = { guessAge: null };
 const Q = new URLSearchParams(location.search);
 const STILL = Q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches; // no motion: for screenshots and for people who ask for less movement
 if (STILL) document.documentElement.classList.add('still');
+if (Q.has('bare')) document.documentElement.classList.add('bare'); // hides the controls, for pictures
 
 // ---------- moving contour lines, drawn like a map ----------
 function contours(ctx, w, h, t, level, line, alpha) {
