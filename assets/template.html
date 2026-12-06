@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your year in Claude Code</title>
+<style>
+/*__FONTS__*/
+:root{--ink:#141413;--paper:#faf9f5;--clay:#d97757;--sky:#6a9bcc;--moss:#788c5d;--sand:#e8e6dc;--grey:#b0aea5}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0b0a;overflow:hidden;font-family:Lora,Georgia,serif;color:var(--ink)}
+body{display:grid;place-items:center}
+#stage{position:relative;height:100dvh;width:min(100vw,calc(100dvh*9/16));container-type:inline-size;overflow:hidden;background:var(--bg);color:var(--fg);transition:background .5s,color .5s;user-select:none;touch-action:manipulation}
+#bgc{position:absolute;inset:0;width:100%;height:100%}
+#bars{position:absolute;top:2.2cqw;left:3cqw;right:3cqw;display:flex;gap:.8cqw;z-index:5}
+#bars i{flex:1;height:.7cqw;border-radius:1cqw;background:color-mix(in srgb,var(--fg) 25%,transparent);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:var(--fg)}
+#top{position:absolute;top:5cqw;left:5cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;z-index:5;font:600 2.9cqw Poppins,Arial,sans-serif}
+#top span:last-child{display:flex}
+#top button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--fg) 14%,transparent);margin-left:1.5cqw}
+#top svg{width:3.6cqw;height:3.6cqw;fill:var(--fg)}
+#slide{position:absolute;inset:0;padding:17cqw 7cqw 9cqw;display:flex;flex-direction:column;justify-content:center;z-index:2}
+#slide.topped{justify-content:flex-start}
+.sm{font:600 3.5cqw/1.3 Poppins,Arial,sans-serif}
+.h{font:800 9.2cqw/1.02 Poppins,Arial,sans-serif;letter-spacing:-.035em}
+.h2{font:800 6.4cqw/1.08 Poppins,Arial,sans-serif;letter-spacing:-.03em}
+.big{font:900 34cqw/.86 Poppins,Arial,sans-serif;letter-spacing:-.06em;color:var(--ac)}
+.mid{font:900 19cqw/.9 Poppins,Arial,sans-serif;letter-spacing:-.05em}
+.p{font:400 4.5cqw/1.38 Lora,Georgia,serif}
+.note{font:400 3.1cqw/1.35 Lora,Georgia,serif;opacity:.75}
+.ac{color:var(--ac)}.grow{flex:1}.mt1{margin-top:2.5cqw}.mt2{margin-top:5cqw}.mt3{margin-top:9cqw}
+#slide>*{opacity:0;transform:translateY(5cqw);animation:in .65s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*.16s + .1s)}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg);opacity:0}70%{transform:scale(1.04) rotate(1deg);opacity:1}100%{transform:none;opacity:1}}
+.btn{all:unset;cursor:pointer;display:inline-block;font:800 4.2cqw Poppins,Arial,sans-serif;padding:3.4cqw 6cqw;background:var(--fg);color:var(--bg);border-radius:1.2cqw}
+.btn.alt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 .5cqw var(--fg)}
+.row{display:flex;gap:2.5cqw;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);color:var(--panelfg);padding:5cqw;border-radius:1.5cqw}
+.type{font:400 4.4cqw/1.4 ui-monospace,Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-word;max-height:62cqw;overflow:hidden}
+.opt{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;font:800 7cqw Poppins,Arial,sans-serif;padding:4.6cqw 5cqw;margin-top:3cqw;border-radius:1.5cqw;box-shadow:inset 0 0 0 .5cqw var(--fg)}
+.opt.yes{background:var(--fg);color:var(--bg)}.opt.no{opacity:.35}
+.bars div{display:grid;grid-template-columns:36cqw 1fr 11cqw;gap:2.5cqw;align-items:center;margin-top:3.2cqw;font:600 3.7cqw Poppins,Arial,sans-serif}
+.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars u{display:block;height:5cqw;background:var(--ac);border-radius:.6cqw;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1) .5s}
+.bars em{font-style:normal;text-align:right}
+.cal{display:grid;gap:1.05cqw}
+.cal div{display:grid;grid-template-columns:7cqw repeat(31,1fr);gap:.55cqw;align-items:center;font:600 2.5cqw Poppins,Arial,sans-serif}
+.cal s{aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--fg) 13%,transparent)}
+.cal s.x{visibility:hidden}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:2.5cqw}
+.tile{padding:4.2cqw;border-radius:1.5cqw;background:var(--panel);color:var(--panelfg)}
+.tile b{display:block;font:900 10.5cqw/1 Poppins,Arial,sans-serif;letter-spacing:-.04em}
+.tile span{display:block;font:400 3.4cqw/1.3 Lora,Georgia,serif;margin-top:1.5cqw}
+.tile:nth-child(4n+2),.tile:nth-child(4n+3){background:var(--ac);color:var(--bg)}
+.months div{display:grid;grid-template-columns:27cqw 1fr;gap:3cqw;padding:1.9cqw 0;border-top:.3cqw solid color-mix(in srgb,var(--fg) 30%,transparent);align-items:baseline}
+.months b{font:800 4.2cqw Poppins,Arial,sans-serif}
+.months span{font:400 3.7cqw/1.3 Lora,Georgia,serif}
+.months i{font-style:normal;opacity:.7;font-size:3.1cqw;display:block}
+canvas.art{width:100%;height:auto;display:block;border-radius:2cqw;box-shadow:0 3cqw 8cqw rgba(0,0,0,.35);animation:pop .8s cubic-bezier(.2,.8,.2,1) both .2s}
+.fit{flex:1;min-height:0;position:relative}
+.fit canvas{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%}
+input[type=range]{width:100%;accent-color:var(--ac);height:8cqw}
+.sw{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;box-shadow:inset 0 0 0 .5cqw var(--fg)}
+.book{align-self:center;width:62cqw;aspect-ratio:2/3;background:var(--panel);color:var(--panelfg);padding:6cqw 5cqw;display:flex;flex-direction:column;border-radius:.8cqw 2cqw 2cqw .8cqw;box-shadow:inset 2.2cqw 0 0 rgba(0,0,0,.14),0 4cqw 9cqw rgba(0,0,0,.35);transform:rotate(-3deg);animation:pop .8s both .2s!important}
+.book b{font:900 8.6cqw/1 Poppins,Arial,sans-serif;letter-spacing:-.04em}
+.book span{font:400 italic 3.4cqw/1.35 Lora,Georgia,serif}
+a{color:inherit}
+.still *,.still #stage{animation:none!important;transition:none!important}
+.still #slide>*{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bgc"></canvas>
+  <div id="bars"></div>
+  <div id="top"><span id="brand"></span><span><button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="bMute" aria-label="Sound"><svg viewBox="0 0 24 24"><path id="mIcon" d="M3 9v6h4l5 5V4L7 9H3zm13 3a4 4 0 0 0-2-3.5v7A4 4 0 0 0 16 12z"/></svg></button></span></div>
+  <div id="slide"></div>
+</div>
+<script>
+const D = "__DATA__";
+const BRAND = 'Wrapped for Claude Code';
+const MAKER = { handle: '@marketing_with_ai_', github: 'github.com/jawadbuilds', kit: 'Claude for Paid Ads', kitUrl: 'https://github.com/jawadbuilds/claude-for-paid-ads' };
+const C = { ink: '#141413', paper: '#faf9f5', clay: '#d97757', sky: '#6a9bcc', moss: '#788c5d', sand: '#e8e6dc', grey: '#b0aea5' };
+// each scene is three colours: 60% background, 30% text, 10% accent
+const SCENES = {
+  clay: { bg: C.clay, fg: C.ink, ac: C.paper, panel: C.ink, panelfg: C.paper },
+  ink: { bg: C.ink, fg: C.paper, ac: C.clay, panel: C.paper, panelfg: C.ink },
+  paper: { bg: C.paper, fg: C.ink, ac: C.clay, panel: C.ink, panelfg: C.paper },
+  sky: { bg: C.sky, fg: C.ink, ac: C.paper, panel: C.ink, panelfg: C.paper },
+  moss: { bg: C.moss, fg: C.ink, ac: C.paper, panel: C.ink, panelfg: C.paper },
+  sand: { bg: C.sand, fg: C.ink, ac: C.moss, panel: C.ink, panelfg: C.paper },
+};
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), slideEl = $('#slide');
+const N = n => Math.round(n).toLocaleString('en-US');
+const short = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : N(n);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const date = k => k ? `${Number(k.slice(8))} ${MONTHS[Number(k.slice(5, 7)) - 1]}` : '';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = x => Math.round(x * 100) + '%';
+const hour12 = h => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
+const T = D.totals, L = D.little, S = D.story || {};
+const PERIOD = D.meta.days ? `last ${D.meta.days} days` : String(D.meta.year);
+const state = { guessAge: null };
+const Q = new URLSearchParams(location.search);
+const STILL = Q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches; // no motion: for screenshots and for people who ask for less movement
+if (STILL) document.documentElement.classList.add('still');
+
+// ---------- moving contour lines, drawn like a map ----------
+function contours(ctx, w, h, t, level, line, alpha) {
+  ctx.lineWidth = Math.max(1, w / 400) * (1 + level * 1.5); ctx.strokeStyle = line;
+  for (const [cx, cy, seed] of [[0.12, 0.2, 0], [0.95, 0.72, 2.4]]) {
+    for (let j = 1; j <= 13; j++) {
+      const r = j * 0.062 * w; ctx.globalAlpha = alpha * (1 - j / 16); ctx.beginPath();
+      for (let k = 0; k <= 72; k++) {
+        const a = k / 72 * Math.PI * 2;
+        const rr = r * (1 + 0.16 * Math.sin(3 * a + j * 0.45 + t * 0.35 + seed) + 0.09 * Math.sin(5 * a - t * 0.27 + j * 0.8 + seed) + level * 0.12 * Math.sin(9 * a + t * 2.2 + j));
+        const x = cx * w + Math.cos(a) * rr, y = cy * h + Math.sin(a) * rr * 1.08;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+const bgc = $('#bgc'), bctx = bgc.getContext('2d');
+function sizeBg() { const r = stage.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); bgc.width = r.width * dpr; bgc.height = r.height * dpr; }
+addEventListener('resize', sizeBg); sizeBg();
+
+// ---------- sound: a small synth made in the browser, so there is no audio file ----------
+const audio = { ctx: null, gain: null, an: null, buf: null, on: false, muted: new URLSearchParams(location.search).has('mute'), step: 0, timer: null, layers: 1 };
+function startSound() {
+  if (audio.ctx || audio.muted) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ctx = audio.ctx = new AC(); const g = audio.gain = ctx.createGain(); g.gain.value = 0.5;
+  const an = audio.an = ctx.createAnalyser(); an.fftSize = 256; audio.buf = new Uint8Array(an.frequencyBinCount);
+  g.connect(an); an.connect(ctx.destination);
+  const scale = [0, 3, 5, 7, 10, 12, 15, 17], root = 110, chords = [[0, 7, 15], [-4, 3, 12], [-7, 5, 10], [-2, 5, 14]];
+  const hz = s => root * Math.pow(2, s / 12);
+  const note = (f, t, len, type, vol, cut) => {
+    const o = ctx.createOscillator(), v = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = cut;
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0008, t + len);
+    o.connect(lp); lp.connect(v); v.connect(g); o.start(t); o.stop(t + len + 0.05);
+  };
+  const beat = 60 / 104 / 2; let next = ctx.currentTime + 0.1;
+  audio.timer = setInterval(() => {
+    while (next < ctx.currentTime + 0.25) {
+      const s = audio.step++, bar = Math.floor(s / 16) % 4, ch = chords[bar];
+      if (s % 16 === 0) ch.forEach(c => note(hz(c), next, beat * 15, 'sawtooth', 0.045, 700));
+      if (s % 4 === 0) { const o = ctx.createOscillator(), v = ctx.createGain(); o.frequency.setValueAtTime(120, next); o.frequency.exponentialRampToValueAtTime(42, next + 0.16); v.gain.setValueAtTime(0.5, next); v.gain.exponentialRampToValueAtTime(0.001, next + 0.22); o.connect(v); v.connect(g); o.start(next); o.stop(next + 0.25); }
+      if (audio.layers > 1 && s % 2 === 0) note(hz(ch[0] + 12 + scale[(s * 5 + bar * 3) % scale.length]), next, beat * 1.8, 'triangle', 0.09, 2400);
+      if (audio.layers > 2 && s % 4 === 2) note(hz(ch[0] - 12), next, beat * 1.5, 'square', 0.07, 320);
+      next += beat;
+    }
+  }, 60);
+  audio.on = true;
+}
+function level() { if (!audio.an || audio.muted) return 0; audio.an.getByteFrequencyData(audio.buf); let s = 0; for (let i = 0; i < 24; i++) s += audio.buf[i]; return Math.min(1, s / 24 / 150); }
+function setMute(m) { audio.muted = m; if (m && audio.gain) audio.gain.gain.value = 0; else if (!m) { if (!audio.ctx) startSound(); else audio.gain.gain.value = 0.5; }
+  $('#mIcon').setAttribute('d', m ? 'M3 9v6h4l5 5V4L7 9H3zm18.3-.9-1.4-1.4L17 9.6l-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4-2.9-2.9z' : 'M3 9v6h4l5 5V4L7 9H3zm13 3a4 4 0 0 0-2-3.5v7A4 4 0 0 0 16 12z'); }
+
+// ---------- pictures people save: cards, receipt, summary ----------
+const F = (w, s) => `${w} ${s}px Poppins, Arial, sans-serif`;
+const FL = (s, it) => `${it ? 'italic ' : ''}400 ${s}px Lora, Georgia, serif`;
+function fitText(ctx, text, maxW, size, weight) { let s = size; do { ctx.font = F(weight, s); s -= 4; } while (ctx.measureText(text).width > maxW && s > 30); return s + 4; }
+function wrap(ctx, text, x, y, maxW, lh) { let line = ''; for (const w of String(text).split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); line = w; y += lh; } else line = t; } if (line) ctx.fillText(line, x, y); return y + lh; }
+function footer(ctx, w, y, col) { ctx.fillStyle = col; ctx.font = F(600, 26); ctx.textAlign = 'left'; ctx.fillText(BRAND, 70, y); ctx.textAlign = 'right'; ctx.fillText(MAKER.handle, w - 70, y); ctx.textAlign = 'left'; }
+
+const RARITY = s => s >= 0.5 ? 'Legendary' : s >= 0.25 ? 'Epic' : s >= 0.1 ? 'Rare' : 'Uncommon';
+function deck() {
+  const out = [];
+  const m = D.models[0]; if (m) out.push({ kind: 'Model', name: m.name, share: m.share, scene: 'clay', rows: [['Replies written', N(m.msgs)], ['Share of your year', pct(m.share)], ['First seen', date(m.first)]] });
+  const s = D.skills[0]; if (s) out.push({ kind: 'Skill', name: '/' + s.name, share: s.share, scene: 'ink', rows: [['Times called', N(s.count)], ['Days it came out', N(s.days)], ['First used', date(s.first)]] });
+  const c = D.mcp[0]; if (c) { const tot = D.mcp.reduce((a, x) => a + x.count, 0); out.push({ kind: 'Connector', name: c.name, share: c.count / tot, scene: 'sky', rows: [['Calls made', N(c.count)], ['Busiest day', date(c.peakDay)], ['Calls that day', N(c.peakCount)]] }); }
+  const t = D.tools.find(x => x.name !== 'MCP tools'); if (t) out.push({ kind: 'Tool', name: t.name, share: t.share, scene: 'moss', rows: [['Times used', N(t.count)], ['Share of all tool use', pct(t.share)], ['Per active day', N(t.count / T.activeDays)]] });
+  const g = D.genres[0]; if (g) out.push({ kind: 'Habit', name: g.label, share: g.share, scene: 'paper', rows: [['Share of your sessions', pct(g.share)], ['Runner-up', D.genres[1]?.label || 'none'], ['Sessions this year', N(T.sessions)]] });
+  return out.map((x, i, a) => ({ ...x, no: i + 1, of: a.length }));
+}
+function drawCard(cv, card) {
+  const w = cv.width = 1080, h = cv.height = 1500, ctx = cv.getContext('2d'), sc = SCENES[card.scene];
+  ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.beginPath(); ctx.rect(60, 190, w - 120, 560); ctx.clip(); ctx.fillStyle = sc.panel; ctx.fillRect(60, 190, w - 120, 560);
+  ctx.translate(60, 190); contours(ctx, w - 120, 560, card.no * 3.1, 0.25, sc.ac === sc.panel ? sc.bg : sc.ac, 0.9); ctx.restore();
+  ctx.fillStyle = sc.fg; ctx.font = F(800, 40); ctx.fillText(card.kind, 70, 130);
+  ctx.textAlign = 'right'; ctx.fillText(`${String(card.no).padStart(2, '0')} / ${String(card.of).padStart(2, '0')}`, w - 70, 130); ctx.textAlign = 'left';
+  ctx.fillStyle = sc.panelfg; ctx.font = F(800, 34); ctx.fillText(RARITY(card.share), 100, 700);
+  ctx.fillStyle = sc.fg; const size = fitText(ctx, card.name, w - 140, 150, 900); ctx.font = F(900, size); ctx.fillText(card.name, 70, 760 + 60 + size * 0.8);
+  let y = 1090;
+  for (const [k, v] of card.rows) { ctx.fillStyle = sc.fg; ctx.globalAlpha = 0.3; ctx.fillRect(70, y - 58, w - 140, 3); ctx.globalAlpha = 1; ctx.font = FL(38); ctx.fillText(k, 70, y); ctx.font = F(800, 44); ctx.textAlign = 'right'; ctx.fillText(v, w - 70, y); ctx.textAlign = 'left'; y += 96; }
+  footer(ctx, w, h - 60, sc.fg);
+}
+function drawReceipt(cv) {
+  const items = [[T.prompts, 'prompts'], [T.replies, 'replies'], [T.toolCalls, 'tool calls'], [L.searches, 'web searches'], [T.subagents, 'helper agents'], [T.lines, 'lines written'], [T.files, 'files touched'], [L.commits, 'commits'], [L.compactions, 'memory refills'], [L.please, 'times you said please']].filter(x => x[0] > 0);
+  const w = cv.width = 1080, h = cv.height = 640 + items.length * 62 + 620, ctx = cv.getContext('2d');
+  ctx.fillStyle = C.clay; ctx.fillRect(0, 0, w, h);
+  const x0 = 60, x1 = w - 60, top = 70, bot = h - 70;
+  ctx.fillStyle = C.paper; ctx.beginPath(); ctx.moveTo(x0, top);
+  for (let x = x0; x < x1; x += 28) { ctx.lineTo(x + 14, top - 16); ctx.lineTo(Math.min(x + 28, x1), top); }
+  ctx.lineTo(x1, bot); for (let x = x1; x > x0; x -= 28) { ctx.lineTo(x - 14, bot + 16); ctx.lineTo(Math.max(x - 28, x0), bot); } ctx.closePath(); ctx.fill();
+  const mono = s => `bold ${s}px "Courier New", Consolas, monospace`; ctx.fillStyle = C.ink; ctx.textAlign = 'center';
+  ctx.font = F(900, 76); ctx.fillText('CLAUDE CODE', w / 2, 200);
+  ctx.font = mono(34); ctx.fillText(`${D.meta.name.toUpperCase()}'S ${PERIOD.toUpperCase()}`, w / 2, 250); ctx.fillText(`${date(D.meta.from)} to ${date(D.meta.to)}`, w / 2, 292);
+  ctx.fillText(`Served by: ${D.models[0]?.name || 'Claude'}`, w / 2, 334);
+  const dash = y => { ctx.fillText('- '.repeat(24), w / 2, y); }; dash(390);
+  let y = 460; ctx.font = mono(42);
+  for (const [n, label] of items) { ctx.textAlign = 'left'; ctx.fillText(label, x0 + 50, y); ctx.textAlign = 'right'; ctx.fillText(N(n), x1 - 50, y); y += 62; }
+  ctx.textAlign = 'center'; ctx.font = mono(30); dash(y); y += 70;
+  ctx.font = mono(46); ctx.textAlign = 'left'; ctx.fillText('HOURS', x0 + 50, y); ctx.textAlign = 'right'; ctx.fillText(N(T.hours), x1 - 50, y); y += 64;
+  ctx.textAlign = 'left'; ctx.fillText('TOTAL WORDS OUT', x0 + 50, y); ctx.textAlign = 'right'; ctx.fillText(short(T.tokensOut * 0.75), x1 - 50, y); y += 50;
+  ctx.textAlign = 'center'; ctx.font = mono(30); dash(y + 20); y += 90;
+  ctx.fillText(`STATUS: ${D.status.name.toUpperCase()}`, w / 2, y); y += 44; ctx.fillText(`CLAUDE AGE: ${D.age.value}`, w / 2, y); y += 70;
+  let bx = x0 + 110; while (bx < x1 - 110) { const bw = 3 + ((bx * 7 + T.prompts) % 4) * 3; ctx.fillRect(bx, y, bw, 110); bx += bw + 4 + ((bx * 3) % 3) * 3; } y += 160;
+  ctx.fillText('Thank you. See you tomorrow.', w / 2, y); y += 42; ctx.font = mono(28); ctx.fillText(`${BRAND}  ${MAKER.handle}`, w / 2, y);
+  ctx.textAlign = 'left';
+}
+function drawSummary(cv, sceneKey) {
+  const w = cv.width = 1080, h = cv.height = 1920, ctx = cv.getContext('2d'), sc = SCENES[sceneKey];
+  ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, w, h); contours(ctx, w, h, 4.2, 0.2, sc.fg, 0.35);
+  ctx.fillStyle = sc.fg; ctx.font = F(800, 46); ctx.fillText(`${D.meta.name}'s ${PERIOD} in Claude Code`, 70, 150);
+  ctx.fillStyle = sc.ac; ctx.font = F(900, 300); ctx.fillText(N(T.hours), 56, 440); ctx.fillStyle = sc.fg; ctx.font = F(800, 60); ctx.fillText('hours with Claude', 70, 520);
+  ctx.fillStyle = sc.panel; ctx.fillRect(70, 600, w - 140, 330); ctx.fillStyle = sc.panelfg; ctx.font = FL(40); ctx.fillText('Relationship status', 110, 680);
+  ctx.font = F(900, fitText(ctx, D.status.name, w - 220, 120, 900)); ctx.fillText(D.status.name, 106, 800); ctx.font = FL(40); ctx.fillText(`Claude age: ${D.age.value}`, 110, 880);
+  const cells = [[N(T.prompts), 'prompts'], [N(T.activeDays), 'days active'], [D.models[0]?.name || '', 'top model'], [D.skills[0] ? '/' + D.skills[0].name : (D.tools[0]?.name || ''), D.skills[0] ? 'top skill' : 'top tool']];
+  cells.forEach(([v, k], i) => { const x = 70 + (i % 2) * 480, y = 1090 + Math.floor(i / 2) * 230; ctx.fillStyle = sc.fg; ctx.font = F(900, fitText(ctx, v, 440, 96, 900)); ctx.fillText(v, x, y); ctx.font = FL(40); ctx.fillText(k, x, y + 60); });
+  ctx.fillStyle = sc.fg; ctx.font = FL(40, true); ctx.fillText('My year as a book:', 70, 1580); ctx.font = F(800, fitText(ctx, S.bookTitle || '', w - 140, 72, 800)); ctx.fillText(S.bookTitle || '', 70, 1670);
+  footer(ctx, w, h - 80, sc.fg);
+}
+function saveCanvas(cv, name) { cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); }
+
+// ---------- the story ----------
+const slides = [];
+const add = (scene, html, opt = {}) => slides.push({ scene, html, ...opt });
+const novel = T.words >= 60000 ? (T.words < 130000 ? 'About the length of a novel.' : `About ${(T.words / 90000).toFixed(1)} novels.`) : `About ${N(T.words / 250)} pages.`;
+
+add('paper', () => `<div class="grow"></div><div class="h" style="font-size:13cqw">${esc(D.meta.name)}, this was your ${D.meta.days ? PERIOD : D.meta.year} in Claude Code.</div>
+  <p class="p mt2">Every prompt, every late night and every helper agent, counted from the history on this computer.</p>
+  <div class="mt3"><button class="btn" data-go>Start</button></div><div class="grow"></div>
+  <p class="note">Turn the sound on. Nothing here was uploaded. An unofficial fan project, not affiliated with Anthropic or Spotify.</p>`, { hold: true });
+
+if (D.firstPrompt) add('ink', () => `<div class="h">It started on ${date(D.firstPrompt.date)}, with this.</div><div class="card mt3"><div class="type" id="typed"></div></div><div class="grow"></div><p class="note">Your first prompt of the period. It stays on this page and is left off every picture you can save.</p>`,
+  { dur: 9000, enter() { const el = $('#typed'), t = D.firstPrompt.text.slice(0, 260); if (STILL) { el.textContent = t; return; } let i = 0; const iv = setInterval(() => { if (!el.isConnected || i > t.length) return clearInterval(iv); el.textContent = t.slice(0, i += 2) + (i < t.length ? '▌' : ''); }, 28); } });
+
+const hourOpts = [T.hours, Math.max(1, Math.round(T.hours * 0.45)), Math.round(T.hours * 1.9)].sort((a, b) => (a * 7 % 5) - (b * 7 % 5));
+add('sky', () => `<div class="h">How many hours do you think you spent with Claude?</div><div class="mt2">${hourOpts.map(o => `<button class="opt" data-v="${o}">${N(o)} hours</button>`).join('')}</div><div class="grow"></div><p class="note">Pick one to find out.</p>`,
+  { hold: true, enter() { slideEl.querySelectorAll('.opt').forEach(b => b.onclick = e => { e.stopPropagation(); slideEl.querySelectorAll('.opt').forEach(x => x.classList.add(Number(x.dataset.v) === T.hours ? 'yes' : 'no')); setTimeout(next, 1100); }); } });
+
+add('clay', () => `<div class="sm">You spent</div><div class="big mt1" data-count="${T.hours}">0</div><div class="h">hours with Claude.</div>
+  <p class="p mt2">That is ${N(T.hours / 24)} full days.${T.claudeHours > T.hours * 1.15 ? ` You ran sessions side by side, so Claude itself logged ${N(T.claudeHours)}.` : ''}</p>`, { layers: 2 });
+
+add('paper', () => { const months = [...new Set(Object.keys(D.calendar).map(k => k.slice(0, 7)))].sort(); const max = Math.max(...Object.values(D.calendar));
+  return `<div class="h">You showed up on <span class="ac">${N(T.activeDays)}</span> days.</div><p class="p mt1">Longest run without a day off: ${T.streak} days.</p>
+  <div class="cal mt3">${months.map(m => { const dim = new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 0).getDate(); return `<div>${MONTHS[Number(m.slice(5)) - 1].slice(0, 3)}${Array.from({ length: 31 }, (_, i) => { const v = D.calendar[`${m}-${String(i + 1).padStart(2, '0')}`]; return i >= dim ? '<s class="x"></s>' : `<s ${v ? `style="background:color-mix(in srgb,var(--ac) ${Math.round(35 + 65 * Math.sqrt(v / max))}%,transparent)"` : ''}></s>`; }).join('')}</div>`; }).join('')}</div>
+  ${D.meta.partial ? `<div class="grow"></div><p class="note">Your history starts on ${date(D.meta.from)}. Claude Code clears older sessions unless you tell it to keep them.</p>` : ''}`; }, { dur: 8000 });
+
+add('moss', () => `<div class="sm">You typed</div><div class="mid mt1" data-count="${T.prompts}">0</div><div class="h">prompts.</div><p class="p mt2">${N(T.words)} words in total. ${novel}</p>
+  <p class="p mt1">Your average prompt runs ${T.avgWords} words${L.longestPromptWords > 400 ? `, and your longest ran ${N(L.longestPromptWords)}` : ''}.</p>`);
+
+if (D.models.length) add('clay', () => `<div class="sm">Your top model</div><div class="mid mt1" style="font-size:${D.models[0].name.length > 9 ? 17 : 24}cqw">${esc(D.models[0].name)}</div>
+  <p class="p mt2">${pct(D.models[0].share)} of everything Claude wrote for you came from it.</p>
+  <div class="bars mt2">${D.models.slice(0, 5).map(m => `<div><span>${esc(m.name)}</span><u data-w="${Math.max(3, m.share / D.models[0].share * 100)}"></u><em>${pct(m.share)}</em></div>`).join('')}</div>`, { dur: 8000, layers: 2 });
+
+const cards = deck();
+if (cards.length) {
+  add('ink', () => `<div class="grow"></div><div class="h" style="font-size:12cqw">You earned ${cards.length} cards this year.</div><p class="p mt2">One for each thing you leaned on most. Save the ones you like.</p><div class="grow"></div>`, { dur: 4500, layers: 3 });
+  cards.forEach(c => add(c.scene === 'ink' ? 'clay' : 'ink', () => `<div class="fit"><canvas class="art" id="cv"></canvas></div><div class="row mt2"><button class="btn" data-save="card-${c.no}-${c.kind.toLowerCase()}">Save card</button><span class="sm">Your top ${c.kind.toLowerCase()}</span></div>`,
+    { dur: 7000, layers: 3, enter() { drawCard($('#cv'), c); } }));
+}
+
+if (D.genres.length) add('sand', () => `<div class="h">What you actually used it for.</div><div class="bars mt3">${D.genres.slice(0, 6).map(g => `<div><span>${esc(g.label)}</span><u data-w="${Math.max(3, g.share / D.genres[0].share * 100)}"></u><em>${pct(g.share)}</em></div>`).join('')}</div>
+  ${D.langs.length ? `<p class="p mt3">Most of what got written was ${D.langs.slice(0, 3).map(l => esc(l.name)).join(', ')}.</p>` : ''}`, { dur: 8000 });
+
+const P0 = D.projects[0];
+if (P0) add('sky', () => `<div class="sm">Your biggest project</div><div class="h mt1" style="font-size:${P0.name.length > 14 ? 9 : 14}cqw;word-break:break-word">${esc(P0.name)}</div>
+  <div class="months mt3"><div><b>${date(P0.first)}</b><span>You opened it for the first time.</span></div><div><b>${date(P0.peakDay)}</b><span>Your heaviest day on it: ${N(P0.peakMinutes / 60)} hours of Claude time.</span></div><div><b>${N(P0.sessions)} sessions</b><span>${N(P0.minutes / 60)} hours and ${N(P0.prompts)} prompts so far.</span></div><div><b>${date(P0.last)}</b><span>The last time you touched it.</span></div></div>
+  <div class="grow"></div><p class="note">Project names stay on this page and are left off the pictures you save.</p>`, { dur: 8500 });
+
+add('ink', () => { const max = Math.max(...D.clock.hours); const bars = D.clock.hours.map((v, h) => { const a = h / 24 * Math.PI * 2 - Math.PI / 2, r0 = 62, r1 = 62 + 78 * (v / max); return `<line x1="${200 + Math.cos(a) * r0}" y1="${200 + Math.sin(a) * r0}" x2="${200 + Math.cos(a) * r1}" y2="${200 + Math.sin(a) * r1}" stroke="${h === D.clock.peakHour ? C.clay : C.paper}" stroke-width="13" stroke-linecap="round" opacity="${h === D.clock.peakHour ? 1 : 0.55}"/>`; }).join('');
+  return `<div class="h">You do your best work ${D.clock.label}.</div><svg viewBox="0 0 400 400" style="width:88cqw;align-self:center;margin:2cqw -4cqw 0">${bars}<text x="200" y="196" text-anchor="middle" fill="${C.paper}" style="font:900 44px Poppins,Arial">${hour12(D.clock.peakHour)}</text><text x="200" y="226" text-anchor="middle" fill="${C.paper}" style="font:400 17px Lora,Georgia">busiest hour</text></svg>
+  ${D.clock.latestNight ? `<p class="p mt2">Your latest night: ${D.clock.latestNight.time}am on ${date(D.clock.latestNight.date)}. ${pct(D.clock.nightShare)} of your prompts went out between 10pm and 5am.</p>` : ''}`; }, { dur: 8000 });
+
+add('clay', () => `<div class="sm">Your biggest day</div><div class="mid mt1" style="font-size:17cqw">${date(D.biggestDay.date)}</div><p class="p mt2">${N(D.biggestDay.prompts)} prompts from you. ${N(D.biggestDay.replies)} replies and ${N(D.biggestDay.tools)} tool calls from Claude.</p><p class="p mt1">Something got finished that day.</p>`);
+
+if (D.months.length > 1) add('paper', () => `<div class="h">Your year, month by month.</div><div class="months mt2">${D.months.slice(-9).map(m => `<div><b>${m.label}</b><span>${esc((S.eras || {})[m.key] || `Your ${m.era} era`)}<i>${N(m.prompts)} prompts on ${m.activeDays} days, mostly ${esc(m.topModel)}</i></span></div>`).join('')}</div>`, { dur: 10000 });
+
+const little = [[L.please, 'times you said please'], [L.interrupts, 'answers you stopped halfway'], [L.searches, 'web searches Claude ran for you'], [L.compactions, "times you filled Claude's memory"], [L.commits, 'commits Claude helped you make'], [L.images, 'pictures you pasted in'], [L.errors, 'errors Claude hit and worked past'], [L.caps, 'prompts typed in capitals'], [L.night, 'prompts sent after midnight'], [L.right, 'times Claude said you were absolutely right'], [L.thanks, 'times you said thank you']].filter(x => x[0] > 0).slice(0, 6);
+if (little.length >= 4) add('sand', () => `<div class="h">We counted the small things too.</div><div class="grid2 mt3">${little.map(([n, t]) => `<div class="tile"><b>${short(n)}</b><span>${t}</span></div>`).join('')}</div>`, { dur: 9000 });
+
+add('moss', () => `<div class="h">And Claude was busy.</div><div class="months mt3">
+  <div><b>${short(T.lines)}</b><span>lines written across ${N(T.files)} files</span></div><div><b>${short(T.toolCalls)}</b><span>tool calls, most of them ${esc(D.tools[0]?.name || '')}</span></div>
+  ${T.subagents ? `<div><b>${N(T.subagents)}</b><span>helper agents sent off to work in parallel</span></div>` : ''}${T.thinkHours ? `<div><b>${N(T.thinkHours)} hours</b><span>spent thinking before it answered</span></div>` : ''}
+  <div><b>${short(T.tokensOut * 0.75)}</b><span>words written back to you, give or take</span></div></div>`, { dur: 8500 });
+
+add('ink', () => `<div class="grow"></div><div class="h" style="font-size:12cqw">So what are you and Claude, exactly?</div><div class="grow"></div>`, { dur: 3600, layers: 3 });
+add('clay', () => `<div class="sm">Your relationship status</div><div class="mid mt1" style="font-size:${D.status.name.length > 12 ? 13.5 : 19}cqw">${esc(D.status.name)}</div><p class="p mt2">${esc(D.status.line)}</p>
+  <div class="months mt3">${D.status.why.map(w => `<div style="grid-template-columns:1fr"><span>${esc(w)}</span></div>`).join('')}</div><div class="grow"></div><p class="note">One of six. The others: ${Object.entries(D.status.all).filter(([k]) => k !== D.status.key).map(([, v]) => v).join(', ')}.</p>`, { dur: 9000, layers: 3 });
+
+add('sky', () => `<div class="h">Guess your Claude age.</div><p class="p mt1">We worked it out from your manners, your bedtime and your patience.</p><div class="mid mt3" id="gv" style="text-align:center">30</div><input type="range" min="16" max="79" value="30" id="gr"><div class="mt2"><button class="btn" id="gb">Lock it in</button></div>`,
+  { hold: true, enter() { const r = $('#gr'); ['pointerdown', 'pointerup', 'click'].forEach(e => r.addEventListener(e, x => x.stopPropagation())); r.oninput = () => { $('#gv').textContent = r.value; }; $('#gb').onclick = e => { e.stopPropagation(); state.guessAge = Number(r.value); next(); }; } });
+add('paper', () => { const g = state.guessAge, off = g == null ? null : Math.abs(g - D.age.value);
+  return `<div class="sm">Your Claude age is</div><div class="big mt1" data-count="${D.age.value}">0</div>${off == null ? '' : `<p class="p mt1">${off === 0 ? 'You guessed it exactly.' : `You guessed ${g}. Off by ${off}.`}</p>`}
+  <div class="months mt3">${D.age.reasons.map(w => `<div style="grid-template-columns:1fr"><span>${esc(w)}.</span></div>`).join('')}</div><div class="grow"></div><p class="note">A joke number. Politeness and planning add years. Late nights, capitals and cutting Claude off take them away.</p>`; }, { dur: 9000, layers: 3 });
+
+add('moss', () => `<div class="h">If your year were a book.</div><div class="grow"></div><div class="book"><b>${esc(S.bookTitle)}</b><i style="display:block;width:15cqw;height:15cqw;border-radius:50%;background:#d97757;margin-top:6cqw"></i><div class="grow"></div><span>${esc(S.bookBlurb)}</span><span style="margin-top:3cqw;font-style:normal">by ${esc(D.meta.name)}</span></div><div class="grow"></div>`, { dur: 8000, layers: 3 });
+
+add('clay', () => `<div class="fit"><canvas class="art" id="cv" style="box-shadow:none;border-radius:0"></canvas></div><div class="row mt2"><button class="btn" data-save="receipt">Save receipt</button><span class="sm">Your year, itemised</span></div>`, { hold: true, layers: 3, enter() { drawReceipt($('#cv')); } });
+
+add('ink', () => `<div class="fit"><canvas class="art" id="cv"></canvas></div><div class="row mt2"><button class="btn" data-save="my-${D.meta.tag}-in-claude-code">Save</button>${['clay', 'ink', 'sky', 'moss'].map(k => `<button class="sw" data-sw="${k}" style="background:${SCENES[k].bg}" aria-label="${k}"></button>`).join('')}</div><p class="note mt1">No prompts and no project names on this one, so it is safe to post.</p>`,
+  { hold: true, layers: 3, enter() { drawSummary($('#cv'), 'clay'); slideEl.querySelectorAll('[data-sw]').forEach(b => b.onclick = e => { e.stopPropagation(); drawSummary($('#cv'), b.dataset.sw); }); } });
+
+add('paper', () => `<div class="grow"></div><div class="h">That was your ${PERIOD}.</div>${S.closing ? `<p class="p mt2">${esc(S.closing)}</p>` : ''}<p class="p mt2">Run it again next month. It also works on your last 30 days.</p>
+  <div class="mt3 row"><button class="btn" data-restart>Watch again</button></div><div class="grow"></div>
+  <p class="p">Made by ${MAKER.handle}. More free kits at <a href="https://${MAKER.github}" target="_blank" rel="noopener">${MAKER.github}</a>, including <a href="${MAKER.kitUrl}" target="_blank" rel="noopener">${MAKER.kit}</a>.</p>
+  <p class="note mt1">An unofficial fan project. Not affiliated with Anthropic or Spotify.</p>`, { hold: true });
+
+// ---------- player ----------
+let idx = 0, t0 = 0, elapsed = 0, paused = false, cur = null;
+const bars = $('#bars'); bars.innerHTML = slides.map(() => '<i><b></b></i>').join(''); 
+function show(i) {
+  idx = Math.max(0, Math.min(slides.length - 1, i)); cur = slides[idx]; elapsed = 0; t0 = performance.now();
+  const sc = SCENES[cur.scene]; for (const k in sc) stage.style.setProperty('--' + k, sc[k]);
+  $('#brand').textContent = idx === 0 || idx === slides.length - 1 ? BRAND : '';
+  slideEl.innerHTML = cur.html(); slideEl.classList.toggle('topped', !!slideEl.querySelector('.fit,.cal,.grid2') || slideEl.querySelectorAll('.months>div').length > 5); [...slideEl.children].forEach((c, n) => c.style.setProperty('--i', n));
+  [...bars.children].forEach((b, n) => { b.firstChild.style.width = n < idx ? '100%' : '0'; });
+  if (cur.layers) audio.layers = Math.max(audio.layers, cur.layers);
+  slideEl.querySelectorAll('[data-count]').forEach(el => { const to = Number(el.dataset.count), st = performance.now(); if (STILL) { el.textContent = N(to); return; } (function tick(now) { const p = Math.min(1, (now - st - 350) / 1300); if (p > 0) el.textContent = N(to * (1 - Math.pow(1 - p, 3))); if (p < 1 && el.isConnected) requestAnimationFrame(tick); })(st); });
+  requestAnimationFrame(() => slideEl.querySelectorAll('[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; }));
+  slideEl.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.stopPropagation(); startSound(); next(); });
+  slideEl.querySelectorAll('[data-restart]').forEach(b => b.onclick = e => { e.stopPropagation(); show(0); });
+  slideEl.querySelectorAll('[data-save]').forEach(b => b.onclick = e => { e.stopPropagation(); saveCanvas($('#cv'), b.dataset.save); });
+  slideEl.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+  cur.enter && cur.enter();
+}
+const next = () => { if (idx < slides.length - 1) show(idx + 1); };
+const prev = () => show(idx - 1);
+function frame(now) {
+  const lv = level(), sc = SCENES[cur.scene];
+  bctx.clearRect(0, 0, bgc.width, bgc.height); contours(bctx, bgc.width, bgc.height, STILL ? 4 : now / 1000, lv, sc.fg, 0.2 + lv * 0.25);
+  if (!paused && !cur.hold && !Q.has('still')) { elapsed += now - t0; const d = cur.dur || 7000; bars.children[idx].firstChild.style.width = Math.min(100, elapsed / d * 100) + '%'; if (elapsed >= d) next(); }
+  t0 = now; requestAnimationFrame(frame);
+}
+let downAt = 0, held = false, holdTimer;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('button,input,a')) return; downAt = performance.now(); held = false; holdTimer = setTimeout(() => { held = true; paused = true; }, 220); });
+stage.addEventListener('pointerup', e => { if (e.target.closest('button,input,a')) return; clearTimeout(holdTimer); if (held) { paused = false; return; } const r = stage.getBoundingClientRect(); (e.clientX - r.left) < r.width * 0.3 ? prev() : (idx === 0 ? (startSound(), next()) : next()); });
+$('#bPause').onclick = e => { e.stopPropagation(); paused = !paused; };
+$('#bMute').onclick = e => { e.stopPropagation(); setMute(!audio.muted); };
+['#bPause', '#bMute'].forEach(s => ['pointerdown', 'pointerup'].forEach(ev => $(s).addEventListener(ev, e => e.stopPropagation())));
+addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') { if (idx === 0) startSound(); next(); } else if (e.key === 'ArrowLeft') prev(); else if (e.key === 'p') paused = !paused; else if (e.key === 'm') setMute(!audio.muted); });
+if (audio.muted) setMute(true);
+const jump = Number(Q.get('s'));
+const need = ['600 20px Poppins', '800 20px Poppins', '900 20px Poppins', '400 20px Lora', 'italic 400 20px Lora'];
+(document.fonts ? Promise.all(need.map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve()).then(() => { show(jump || 0); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
